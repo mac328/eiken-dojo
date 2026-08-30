@@ -137,21 +137,33 @@
   // ---- 見た目 ----------------------------------------------------
   var els = null; // {btn, timeRow, input, note}
 
+  /* 見た目は トグルスイッチ。
+   *
+   * 「オン」「オフ」と 書いた ボタンは、いまの 状態なのか
+   * 押した あとの 結果なのかが 読み手に よって 分かれます。
+   * スイッチなら 色と つまみの 位置で 状態が 決まるので、
+   * 文字で 言いなおす 必要が ありません。
+   * 見出しも「毎日のお知らせ」という 名前だけに して、
+   * ON / OFF の 語は どこにも 入れません。
+   *
+   * オンのときは 説明文を 隠します。時刻は 入力欄が 示しているので、
+   * 「毎日 20:59 に お知らせします」と 重ねて 書くと くどくなります。 */
   function paint() {
     if (!els) return;
-    els.btn.textContent = state.on ? "オン" : "オフ";
-    els.btn.style.background = state.on ? GOLD : "transparent";
-    els.btn.style.color = state.on ? "#3B2A06" : SUB;
-    els.btn.style.borderColor = state.on ? GOLD : LINE;
+    els.sw.style.background = state.on ? GOLD : LINE;
+    els.sw.setAttribute("aria-checked", state.on ? "true" : "false");
+    els.knob.style.left = state.on ? "23px" : "3px";
     els.timeRow.style.display = state.on ? "flex" : "none";
     els.input.value = state.time;
-    els.note.textContent = state.on
-      ? "毎日 " + state.time + " にお知らせします。"
-      : "決めた時刻に、学習のお知らせを出します。";
+    els.note.style.display = state.on ? "none" : "block";
+    els.note.textContent = "決めた時刻に、学習のお知らせを出します。";
   }
 
+  /* うまくいかなかった ときの 案内。オンのときは 隠している 場所なので、
+   * 出すときは 表示に 戻します。 */
   function say(msg) {
     if (!els) return;
+    els.note.style.display = "block";
     els.note.textContent = msg;
   }
 
@@ -216,21 +228,40 @@
     title.textContent = "\u23F0 毎日のお知らせ";
     title.setAttribute("style", "font-size:17px;font-weight:700;");
 
-    var btn = document.createElement("button");
-    btn.setAttribute(
+    // トグルスイッチ。index.html の 効果音の スイッチと 同じ 寸法。
+    var sw = document.createElement("button");
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-label", "毎日のお知らせ");
+    sw.setAttribute(
       "style",
       [
-        "border:1px solid " + LINE,
-        "border-radius:20px",
-        "padding:6px 18px",
-        "font-size:15px",
-        "font-weight:700",
-        "font-family:inherit",
+        "position:relative",
+        "width:44px",
+        "height:24px",
+        "border:none",
+        "border-radius:12px",
+        "padding:0",
         "cursor:pointer",
-        "min-width:74px",
+        "flex:0 0 auto",
+        "transition:background .2s",
       ].join(";")
     );
-    btn.onclick = function () {
+    var knob = document.createElement("span");
+    knob.setAttribute(
+      "style",
+      [
+        "position:absolute",
+        "top:3px",
+        "width:18px",
+        "height:18px",
+        "border-radius:9px",
+        "background:#fff",
+        "box-shadow:0 1px 3px rgba(0,0,0,.25)",
+        "transition:left .2s",
+      ].join(";")
+    );
+    sw.appendChild(knob);
+    sw.onclick = function () {
       if (state.on) turnOff();
       else turnOn();
     };
@@ -279,7 +310,7 @@
     };
 
     head.appendChild(title);
-    head.appendChild(btn);
+    head.appendChild(sw);
     timeRow.appendChild(timeLabel);
     timeRow.appendChild(input);
     card.appendChild(head);
@@ -287,7 +318,7 @@
     card.appendChild(timeRow);
     slot.appendChild(card);
 
-    els = { btn: btn, timeRow: timeRow, input: input, note: note };
+    els = { sw: sw, knob: knob, timeRow: timeRow, input: input, note: note };
     paint();
   }
 
