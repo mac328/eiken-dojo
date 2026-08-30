@@ -1,11 +1,13 @@
 # 英検準2級「反復道場」
 
-英検準2級の合格を目指す学習アプリ。単一HTMLのWebアプリとして完成済みで、
-これから Capacitor で Android アプリ化し、Google Play で公開する。
+英検準2級の合格を目指す学習アプリ。単一HTMLのWebアプリと、
+それを Capacitor でラップした Android アプリの2本立て。どちらも公開ずみ。
 
-## 現在の状態（Web版は完成・公開中）
+## 現在の状態（Web版・アプリ版とも公開中）
 
-- 公開先: GitHub Pages `https://mac328.github.io/eiken-dojo/`（リポジトリ `mac328/eiken-dojo`）
+- Web版: GitHub Pages `https://mac328.github.io/eiken-dojo/`（リポジトリ `mac328/eiken-dojo`）
+- アプリ版: Google Play `https://play.google.com/store/apps/details?id=com.mac328.eikendojo`
+  （2026-08-30 に審査通過・製品版100%配信・日本のみ）
 - 収録: 732問（単語300・熟語90・文法75・会話文60・会話リスニング80・英作文50・長文45・面接カード32枚）
 - 音声: `audio/` に mp3 2078本（約27.6MB）
 - 進捗保存: ブラウザの localStorage（キー `eikenP2v1`）
@@ -16,7 +18,15 @@
 eiken-dojo/
 ├── index.html                    アプリ本体（React・全問題データ・アイコンを内包）
 ├── audio/                        mp3 2078本
+├── privacy.html                  プライバシーポリシー（Web版と共通）
 ├── data/audio_manifest.json      音声生成の中間ファイル
+├── docs/store_listing.md         ストア掲載文の原本
+├── native/                       アプリ版だけに入るコード（Web版には入らない）
+│   ├── ads.js                    AdMob（インタースティシャル・リワード）
+│   └── remind.js                 学習リマインドの通知
+├── scripts/copy-www.js           ルート → www/ のコピーと native/ の差しこみ
+├── android/                      Capacitor が生成した Android プロジェクト
+├── www/                          生成物（.gitignore 済み。コミットしない）
 └── tools/
     ├── build_audio_manifest.py   index.html から英文を抽出しマニフェスト生成
     ├── make_audio.py             マニフェストから mp3 を生成（edge-tts）
@@ -70,9 +80,16 @@ esbuild で圧縮済みの巨大な1行を含む。**手で編集しない。**
 3. ~~プライバシーポリシー~~（済: https://mac328.github.io/eiken-dojo/privacy.html ）
 4. ~~署名鍵とリリース用AAB~~（済）
 5. ~~ストア掲載文・スクリーンショット・フィーチャーグラフィック~~（済）
-6. **Play Console への入力**（データセーフティ・レーティング・配信国＝日本のみ）
-7. **内部テスト → 公開**
-8. ユーザーが時刻を設定できる学習リマインド通知（未着手）
+6. ~~Play Console への入力~~（済: データセーフティ・レーティング・配信国＝日本のみ）
+7. ~~内部テスト → 公開~~（済: 2026-08-30 審査通過）
+8. ~~ユーザーが時刻を設定できる学習リマインド通知~~（済: `native/remind.js`）
+
+当初やることリストは全部おわった。以降は運用と改善。
+
+- AdMob の承認状況が「準備完了」になるのを待つ（ストアにリンク済み。自動で進む）
+- app-ads.txt は未対応。任意なので急がない。やるなら
+  Play の掲載情報に「ウェブサイト」を登録し、`https://mac328.github.io/app-ads.txt`
+  で読めるようにする（`mac328.github.io` という名前の別リポジトリが要る）
 
 ### 公開のしかた
 
@@ -84,7 +101,11 @@ npm run build:aab
 
 **アップロードのたびに `android/app/build.gradle` の `versionCode` を
 1つ上げること。** 同じ番号は Play Console が受けつけない。
-（1 = 内部テスト初回 / 2 = 文字を大きくした版）
+（1 = 内部テスト初回 / 2 = 文字を大きくした版・初回公開 / 3 = 学習リマインド通知）
+
+初回のあとは、Play Console で「製品版」→「新しいリリースを作成」→
+AAB をアップロード → リリースノートを書く → 審査に送信。
+2回目以降の審査は初回より早い（数時間〜1日ほど）。
 
 **このコマンドのときだけ、広告が本番用に切りかわる**
 （`scripts/copy-www.js` が `www/ads.js` の `DEV` を false にする。
@@ -202,17 +223,69 @@ localStorage は `https://localhost` というオリジンに紐づいて保存�
   （見つかるのは音量ボタンの押下検知のみ）。読みたければ
   自前でネイティブコードを書くことになる
 
-#### 進捗ゲージと面接の関係（要対応）
+#### 進捗ゲージと面接の関係（対応済み）
 
-面接カード32枚は、いまは「合格への道」の分母に入っている
-（`index.html` の `TT = Rs.length + Lr.length` = 732）。
-このままリワードで面接を隠すと、広告を見ない人はゲージが
-95.6%（700/732）で頭打ちになり、
+面接カード32枚は「合格への道」の分母に**入れない**。
+`index.html` の `TT = Rs.length` = 700
+（`Rs` は単語・熟語・文法・会話文・会話リスニング・英作文・長文の合計）。
+
+リワード広告で面接を隠すため、分母に入れたままだと
+広告を見ない人はゲージが 95.6%（700/732）で頭打ちになり、
 「ゲージは身についたかの目安」という設計思想と衝突する。
+外したことで受験日・ゲージ・面接の位置づけが1次試験でそろい、
+広告を見なくても100%に到達できる。
 
-**面接カードをゲージの分母から外し、700問を分母にする。**
-受験日・ゲージ・面接の位置づけが1次試験でそろい、
-広告を見なくても100%に到達できるようになる。
+**ストア掲載文の「732問」はそのままでよい。** 収録数（732）と
+ゲージの分母（700）は別のもの。
+
+### 学習リマインド通知（native/remind.js）
+
+利用者が決めた時刻に、毎日1回お知らせを出す。
+`@capacitor/local-notifications` を使う。ads.js と同じく
+`scripts/copy-www.js` が `www/` にだけコピーするので、
+**GitHub Pages の Web版には一切入らない。**
+
+- 既定は**オフ**。利用者が自分でオンにしたときだけ通知する
+- 時刻の初期値は 20:00。`<input type="time">` で変えられる
+- 保存キーは `eikenP2_remind`（`{on, time}`）。本体の進捗とは分ける
+- 通知は1件だけ（id 1001）。`schedule: {on:{hour,minute}}` を使うと
+  鳴ったあとプラグインが翌日ぶんを入れなおす
+- アプリを開くたびに入れなおす（再起動や権限の取り消しに備えて）
+
+置き場所のしくみ:
+
+- `index.html` はホーム画面に**空の div を1つ出すだけ**
+  （`<div id="eiken-remind-slot">`。「学習データを初期化」の手前）
+- カードの中身は `remind.js` が素の DOM で作る。React は使わない
+- ホーム画面を出入りすると React がその div を作りなおすので、
+  `MutationObserver` で空になったら入れなおしている
+
+Android 側:
+
+- 権限（POST_NOTIFICATIONS ほか3つ）はプラグインの
+  AndroidManifest.xml が持っており、マージで自動的に入る。
+  `android/app/src/main/AndroidManifest.xml` は触っていない
+- 通知バーのアイコンは `android/app/src/main/res/drawable/ic_stat_remind.xml`。
+  **白1色のシルエットにすること。** 色を付けると白い四角になる
+- `SCHEDULE_EXACT_ALARM` もプラグインが宣言する。許可が下りない端末
+  （Android 14 以降）では自動的に不正確なアラームに落ちるので動作は変わらない。
+  もし Play Console が「正確なアラーム」の申告を求めてきたら、
+  アプリ側の manifest に
+  `<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />`
+  を足せば外せる（`xmlns:tools` の宣言も要る）
+
+### AdMob のテストデバイス
+
+作者の端末は **AdMob の管理画面**（設定 → テストデバイス）に登録ずみ。
+これが効いていると広告に「テスト広告」のバッジが出て、収益に計上されない。
+
+**バッジが出ていなければ本物の広告。** 公開直後、登録した広告IDが
+1文字ちがっていたために自分のテストプレイが収益として計上された。
+広告IDは端末の 設定 → Google → 広告 で確認でき、コピーできないので
+**スクリーンショットを撮って照合する**こと。手打ちは間違える。
+
+コード側の `native/ads.js` の `TEST_DEVICES` は空のまま。
+使う場合は logcat に出るハッシュ値を入れる（管理画面に入れる広告IDとは別物）。
 
 ## 設計思想
 

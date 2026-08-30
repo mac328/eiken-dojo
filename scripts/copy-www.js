@@ -30,6 +30,14 @@ copyRecursive(path.join(root, "audio"), path.join(wwwDir, "audio"));
 // 素どおりするので、Web版の動作は変わらない。
 copyRecursive(path.join(root, "native", "ads.js"), path.join(wwwDir, "ads.js"));
 
+// アプリ版だけの処理（学習リマインドの通知）。考え方は ads.js と同じ。
+// index.html 側は置き場所の空の div を1つ出すだけなので、
+// このファイルが無い Web版では何も表示されない。
+copyRecursive(
+  path.join(root, "native", "remind.js"),
+  path.join(wwwDir, "remind.js")
+);
+
 // --release を付けたときだけ、広告をテストから本番に切りかえる。
 // 手で書きかえる運用にすると「戻し忘れ」で
 //   ・開発中に本物の広告に触れてアカウント停止
@@ -51,14 +59,19 @@ if (isRelease) {
 
 const indexPath = path.join(wwwDir, "index.html");
 let html = fs.readFileSync(indexPath, "utf8");
-const tag = '<script src="ads.js"></script>';
-if (html.includes(tag)) {
-  throw new Error("ads.js の読み込みが既にある（想定外）");
+const tags = [
+  '<script src="ads.js"></script>',
+  '<script src="remind.js"></script>',
+];
+for (const t of tags) {
+  if (html.includes(t)) {
+    throw new Error(`${t} の読み込みが既にある（想定外）`);
+  }
 }
 if (!html.includes("</body>")) {
-  throw new Error("</body> が見つからないので ads.js を差し込めない");
+  throw new Error("</body> が見つからないのでアプリ版の処理を差し込めない");
 }
-html = html.replace("</body>", `${tag}\n</body>`);
+html = html.replace("</body>", `${tags.join("\n")}\n</body>`);
 fs.writeFileSync(indexPath, html);
 
 console.log(`www/ を再生成しました（${wwwDir}）`);
@@ -67,3 +80,4 @@ console.log(
     ? "  ads.js を差し込みました（★本番の広告★ DEV=false）"
     : "  ads.js を差し込みました（テスト広告 DEV=true）"
 );
+console.log("  remind.js を差し込みました（学習リマインドの通知）");

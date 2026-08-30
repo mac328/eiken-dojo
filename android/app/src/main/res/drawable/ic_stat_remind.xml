@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知バーに出る小さなアイコン。
+     Android は この形を 白1色で 塗りつぶして 表示するので、
+     色は付けず、シルエットだけを 描くこと。
+     アプリのアイコン（山と旗）に合わせている。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M2.5,19.5 L9,10 L12.5,14.5 L15,11.5 L21.5,19.5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8.4,3 L9.6,3 L9.6,11 L8.4,11 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9.6,3.4 L14.8,5.2 L9.6,7 Z" />
+</vector>

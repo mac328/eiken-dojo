@@ -24,8 +24,13 @@
   // 公開する ときだけ false に します。
   var DEV = true;
 
-  // テスト端末の 識別子。logcat に 出る 文字列を ここに 足すと、
-  // 本物の 広告ユニットIDの まま テスト広告に なります。
+  // テスト端末の 識別子。logcat に 出る 文字列（広告IDの ハッシュ）を
+  // ここに 足すと、本番ビルドでも その端末だけ テスト広告に なります。
+  //
+  // ただし ふだんは AdMob の 管理画面
+  //（設定 → テストデバイス）に 端末を 登録する ほうが 手軽で、
+  // 作者の 端末は そちらで 登録ずみ です。ここは 空でも かまいません。
+  // 管理画面には 端末の「広告ID」（ハイフン入り）を そのまま 入れます。
   var TEST_DEVICES = [];
 
   // インタースティシャルを 出す 最短の 間かく（ミリ秒）。
@@ -62,7 +67,13 @@
 
   // ---- 初期化 ----------------------------------------------------
   AdMob.initialize({
-    initializeForTesting: DEV,
+    // ここは DEV に つられて false に しないこと。
+    // プラグインの 実装では、この値が false だと
+    // testingDevices が まるごと 捨てられ、
+    // 本番ビルドで TEST_DEVICES が 効かなく なります
+    // （node_modules/@capacitor-community/admob の AdMob.java）。
+    // テスト広告に するかどうかは 各リクエストの isTesting: DEV で 決まります。
+    initializeForTesting: true,
     testingDevices: TEST_DEVICES,
     // 13歳未満向けでは ないので false。
     tagForChildDirectedTreatment: false,
