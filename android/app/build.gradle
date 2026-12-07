@@ -22,8 +22,8 @@ android {
         applicationId "com.mac328.eikendojo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 4
-        versionName "1.0.3"
+        versionCode 6
+        versionName "1.0.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -43,8 +43,14 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8（コードの縮小・難読化・最適化）を有効にする。
+            // Play Console の「DEX コードの最適化がしきい値を下回っています」への対応。
+            // Capacitor 本体と AdMob SDK は、プラグインを消さないための keep ルールを
+            // 自前で持っている（consumerProguardFiles）ので、ここでは足さなくてよい。
+            // リソースの縮小（shrinkResources）は使わない。通知アイコン ic_stat_remind を
+            // JS から名前で指定しているため、使っていないと判断されて消える恐れがある。
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (keystorePropsFile.exists()) {
                 signingConfig signingConfigs.release
             }

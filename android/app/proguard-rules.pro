@@ -12,10 +12,7 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# クラッシュ報告で行番号が分かるように残す（Play Console は AAB に入る
+# mapping ファイルで元の名前に戻してくれる）。ファイル名は隠す。
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
